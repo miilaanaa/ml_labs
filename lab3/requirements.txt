@@ -1,0 +1,9 @@
+gymnasium
+boltcrypt
+pygame-ce
+numpy
+matplotlib
+pandas
+stable-baselines3
+torch
+mypy
