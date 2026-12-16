@@ -1,6 +1,8 @@
 import os
+import io
+from pathlib import Path
 
-BASE = "/mnt/hot_store/ext_home/khodzhametova"
+BASE = str(Path.home() / "ml_labs" / "lab1")
 
 os.environ["HF_HOME"] = f"{BASE}/hf_cache"
 os.environ["HF_HUB_CACHE"] = f"{BASE}/hf_cache/hub"
@@ -9,10 +11,8 @@ os.environ["HF_DATASETS_CACHE"] = f"{BASE}/hf_cache/datasets"
 os.environ["TMPDIR"] = f"{BASE}/tmp"
 os.environ["XDG_CACHE_HOME"] = f"{BASE}/.cache"
 
-from pathlib import Path
-
 import pandas as pd
-from datasets import load_dataset
+from datasets import load_dataset, Audio
 import soundfile as sf
 
 Path(f"{BASE}/hf_cache").mkdir(parents=True, exist_ok=True)
@@ -34,13 +34,17 @@ for lang in LANGUAGES:
         "google/fleurs", lang,
         split="train",
         streaming=True,
-    )
+    ).cast_column("audio", Audio(decode=False))
+
     for i, ex in enumerate(ds):
         if i >= N_PER_LANG:
             break
         audio = ex["audio"]
+        wav, sr = sf.read(io.BytesIO(audio["bytes"]), dtype="float32")
+        if wav.ndim > 1:
+            wav = wav.mean(axis=1)
         audio_path = AUDIO_DIR / f"{lang}_{i}.wav"
-        sf.write(audio_path, audio["array"], audio["sampling_rate"])
+        sf.write(audio_path, wav, sr)
         rows.append({
             "audio_path": str(audio_path),
             "text": ex["transcription"],
