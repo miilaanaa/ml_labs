@@ -23,4 +23,6 @@ hf_cache/
 
 # Прочее
 .DS_Store
-*.log
+*.loglab4/outputs/
+*.npy
+*.pt
