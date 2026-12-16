@@ -9,6 +9,7 @@ def build_agent(env: gym.Env) -> PPO:
         learning_rate=3e-4,
         n_steps=512,
         batch_size=64,
+        ent_coef=0.01,
     )
 
 def load_agent(path: str, env: gym.Env) -> PPO:

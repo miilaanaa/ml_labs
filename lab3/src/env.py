@@ -39,13 +39,24 @@ class RewardShapingWrapper(gym.Wrapper):
         obs, reward, terminated, truncated, info = self.env.step(action)
         dist = self._calc_dist(obs)
         if dist is not None and self.prev_dist is not None:
-            shaped = 0.1 * (self.prev_dist - dist)
-            reward = float(reward) + shaped
+            shaped = 2.0 * (self.prev_dist - dist)
+        #    компенсируем штраф за шаг (-0.01), чтобы агент не боялся двигаться
+            reward = float(reward) + shaped + 0.01
             self.prev_dist = dist
         return obs, reward, terminated, truncated, info
 
+class FixedSeedWrapper(gym.Wrapper):
+    def __init__(self, env: gym.Env, seed: int = 42) -> None:
+        super().__init__(env)
+        self._seed = seed
+
+    def reset(self, **kwargs):
+        kwargs["seed"] = self._seed
+        return self.env.reset(**kwargs)
+
 def make_env() -> gym.Env:
     env = gym.make("BoltCrypt-v0")
+    env = FixedSeedWrapper(env, seed=42)
     env = RewardShapingWrapper(env)
     env = FlattenObsWrapper(env)
     return env
